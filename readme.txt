@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.10
+Stable tag: 1.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,8 +54,7 @@ Included in Registry:
 Registry Pro adds:
 
 * Owner notifications
-* Multiple registries per customer
-* Group gifting and contributions
+* Registry co-owners
 * Registry themes
 * Thank-you tracking
 
@@ -112,6 +111,9 @@ Registry does not connect to any external service. It makes no outbound network 
 Registry is fully translatable and ships the `plogins-registry.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
 
 == Changelog ==
+
+= 1.1.11 =
+* The Registry Pro list in this readme matches what Registry Pro ships: several registries per customer already work in this free plugin, and Pro adds co-owners, not shared payments.
 
 = 1.1.10 =
 * Add to registry works on variable products: the control now sits under the cart form instead of inside it, so it no longer submits the cart form ("Please choose product options").
