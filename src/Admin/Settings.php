@@ -7,6 +7,7 @@ namespace Registry\Admin;
 defined('ABSPATH') || exit;
 
 use Registry\Contract\HasHooks;
+use Registry\PostType\GiftRegistry;
 use Registry\Support\Settings as SettingsStore;
 
 /**
@@ -134,7 +135,7 @@ final class Settings implements HasHooks
                                     <p class="description"><?php esc_html_e('On (recommended): a guest clicks "Buy this gift" on the registry and the item drops into their cart in one step. Gifts that need options picked first, such as a variable product with a size or colour, always show "Choose options" and open the product page instead, the registry is remembered so the gift still counts. Off: every item sends guests to the product page. Has no effect unless gift registries are enabled above.', 'plogins-registry'); ?></p>
                                     <p class="registry-example">
                                         <span class="registry-example__label"><?php esc_html_e('Guests reach a registry at a link like:', 'plogins-registry'); ?></span>
-                                        <code class="registry-example__code"><?php echo esc_html(trailingslashit(home_url()) . _x('registry/emma-and-sam-wedding/', 'example registry share URL slug', 'plogins-registry')); ?></code>
+                                        <code class="registry-example__code"><?php echo esc_html(home_url(user_trailingslashit(GiftRegistry::SLUG . '/emma-and-sam-wedding'))); ?></code>
                                     </p>
                                 </td>
                             </tr>

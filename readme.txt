@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.9
+Stable tag: 1.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,11 @@ Registry does not connect to any external service. It makes no outbound network 
 Registry is fully translatable and ships the `plogins-registry.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
 
 == Changelog ==
+
+= 1.1.10 =
+* Add to registry works on variable products: the control now sits under the cart form instead of inside it, so it no longer submits the cart form ("Please choose product options").
+* A confirmation notice shows after a product is added to a registry, and an error notice when it cannot be added.
+* The example share link on the settings screen uses the real address, /gift-registry/.
 
 = 1.1.9 =
 * Plugins list shows a shortcut to the settings screen.

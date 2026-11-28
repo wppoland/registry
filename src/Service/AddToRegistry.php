@@ -34,7 +34,9 @@ final class AddToRegistry implements HasHooks
             return;
         }
 
-        add_action('woocommerce_after_add_to_cart_button', [$this, 'renderControl']);
+        // After the cart form, not inside it: a nested <form> is dropped by browsers and
+        // would submit the cart form (and its add-to-cart field) instead.
+        add_action('woocommerce_after_add_to_cart_form', [$this, 'renderControl']);
         add_action('template_redirect', [$this, 'handleSubmit']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue']);
     }
@@ -54,7 +56,7 @@ final class AddToRegistry implements HasHooks
     }
 
     /**
-     * Render the add-to-registry control under the add-to-cart button.
+     * Render the add-to-registry control under the add-to-cart form.
      */
     public function renderControl(): void
     {
@@ -125,15 +127,14 @@ final class AddToRegistry implements HasHooks
         $productId  = absint(wp_unslash($_POST['registry_add_product']));
         $userId     = get_current_user_id();
 
-        $added = $this->manager->addItem($registryId, $userId, $productId);
+        // Existing catalogue strings, so pl/de/es already cover both notices.
+        if ($this->manager->addItem($registryId, $userId, $productId)) {
+            wc_add_notice(esc_html__('Registry updated.', 'plogins-registry'));
+        } else {
+            wc_add_notice(esc_html__('Sorry, that action could not be completed.', 'plogins-registry'), 'error');
+        }
 
-        $redirect = add_query_arg(
-            'registry_added',
-            $added ? '1' : '0',
-            (string) get_permalink($productId),
-        );
-
-        wp_safe_redirect($redirect);
+        wp_safe_redirect((string) get_permalink($productId));
         exit;
     }
 }

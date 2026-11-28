@@ -22,6 +22,9 @@ final class GiftRegistry implements HasHooks
 {
     public const POST_TYPE = 'gift_registry';
 
+    /** Permalink base of a shared registry page. */
+    public const SLUG = 'gift-registry';
+
     /** Event type slug (wedding, baby, birthday, …). */
     public const META_EVENT_TYPE = '_registry_event_type';
 
@@ -82,7 +85,7 @@ final class GiftRegistry implements HasHooks
                 'publicly_queryable'  => true,
                 'has_archive'         => false,
                 'hierarchical'        => false,
-                'rewrite'             => ['slug' => 'gift-registry', 'with_front' => false],
+                'rewrite'             => ['slug' => self::SLUG, 'with_front' => false],
                 'query_var'           => true,
                 'menu_icon'           => 'dashicons-heart',
                 'supports'            => ['title', 'author'],
