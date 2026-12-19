@@ -39,6 +39,8 @@ Source and issue tracker live on GitHub: [github.com/wppoland/registry](https://
 * Every action checks registry ownership, so one customer can never edit another's registry.
 * On WordPress 6.9 and later, registries are exposed to the Abilities API, so an AI assistant in your admin can report what is still unbought. Reading only; it cannot change what is on a list.
 
+Reporting a security issue: email security@wppoland.com, and under our [coordinated disclosure policy](https://plogins.com/security/) we acknowledge reports within 72 hours, assess within 5 working days, and aim to patch or withdraw a confirmed critical issue within 7 days. Security updates are provided for 5 years from the release of each major version.
+
 == Registry Pro ==
 
 Registry Pro is a separate paid plugin that extends Registry.
