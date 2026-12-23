@@ -50,6 +50,10 @@ final class GiftRegistry implements HasHooks
     public function registerHooks(): void
     {
         $this->register();
+
+        // Shared by link only: keep registries out of the core sitemap and search indexes.
+        add_filter('wp_sitemaps_post_types', static fn (array $types): array => array_diff_key($types, [self::POST_TYPE => true]));
+        add_filter('wp_robots', static fn (array $robots): array => is_singular(self::POST_TYPE) ? array_merge($robots, ['noindex' => true, 'nofollow' => true]) : $robots);
     }
 
     /**
