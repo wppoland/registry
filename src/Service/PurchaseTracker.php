@@ -46,6 +46,13 @@ final class PurchaseTracker implements HasHooks
         add_action('woocommerce_order_status_processing', [$this, 'countOrder']);
         add_action('woocommerce_order_status_completed', [$this, 'countOrder']);
         add_action('woocommerce_payment_complete', [$this, 'countOrder']);
+
+        // Give the quantities back when a counted order is cancelled, refunded, failed or removed.
+        add_action('woocommerce_order_status_cancelled', [$this, 'uncountOrder']);
+        add_action('woocommerce_order_status_refunded', [$this, 'uncountOrder']);
+        add_action('woocommerce_order_status_failed', [$this, 'uncountOrder']);
+        add_action('woocommerce_trash_order', [$this, 'uncountOrder']);
+        add_action('woocommerce_before_delete_order', [$this, 'uncountOrder']);
     }
 
     /**
@@ -151,32 +158,10 @@ final class PurchaseTracker implements HasHooks
             return;
         }
 
-        $touched = [];
-
-        foreach ($order->get_items() as $item) {
-            if (! $item instanceof \WC_Order_Item_Product) {
-                continue;
-            }
-
-            $registryId = absint($item->get_meta(self::ITEM_KEY));
-
-            if ($registryId <= 0) {
-                continue;
-            }
-
-            $productId = $item->get_product_id();
-            $qty       = (int) $item->get_quantity();
-
-            if ($productId <= 0 || $qty <= 0) {
-                continue;
-            }
-
-            $touched[$registryId] ??= [];
-            $touched[$registryId][$productId] = ($touched[$registryId][$productId] ?? 0) + $qty;
-        }
+        $touched = $this->registryLines($order);
 
         foreach ($touched as $registryId => $products) {
-            $this->increment($registryId, $products);
+            $this->adjust($registryId, $products, 1);
 
             /**
              * Fires after registry purchase totals were updated for an order.
@@ -204,6 +189,61 @@ final class PurchaseTracker implements HasHooks
 
         $order->update_meta_data(self::ORDER_COUNTED, '1');
         $order->save();
+    }
+
+    /**
+     * Take a counted order back out of the purchased map, so a cancelled, refunded,
+     * failed or deleted order no longer marks gifts as bought. Clearing the flag lets
+     * the order count again if it later returns to a paid status.
+     */
+    public function uncountOrder(int $orderId): void
+    {
+        $order = wc_get_order($orderId);
+
+        if (! $order instanceof \WC_Order || '1' !== (string) $order->get_meta(self::ORDER_COUNTED)) {
+            return;
+        }
+
+        foreach ($this->registryLines($order) as $registryId => $products) {
+            $this->adjust($registryId, $products, -1);
+        }
+
+        $order->delete_meta_data(self::ORDER_COUNTED);
+        $order->save();
+    }
+
+    /**
+     * Registry line items of an order, registry_id => [product_id => qty].
+     *
+     * @return array<int, array<int, int>>
+     */
+    private function registryLines(\WC_Order $order): array
+    {
+        $touched = [];
+
+        foreach ($order->get_items() as $item) {
+            if (! $item instanceof \WC_Order_Item_Product) {
+                continue;
+            }
+
+            $registryId = absint($item->get_meta(self::ITEM_KEY));
+
+            if ($registryId <= 0) {
+                continue;
+            }
+
+            $productId = $item->get_product_id();
+            $qty       = (int) $item->get_quantity();
+
+            if ($productId <= 0 || $qty <= 0) {
+                continue;
+            }
+
+            $touched[$registryId] ??= [];
+            $touched[$registryId][$productId] = ($touched[$registryId][$productId] ?? 0) + $qty;
+        }
+
+        return $touched;
     }
 
     /**
@@ -239,14 +279,15 @@ final class PurchaseTracker implements HasHooks
     }
 
     /**
-     * @param array<int, int> $products product_id => qty bought in this order
+     * @param array<int, int> $products product_id => qty in this order
+     * @param int             $sign     1 to add the order, -1 to take it back out
      */
-    private function increment(int $registryId, array $products): void
+    private function adjust(int $registryId, array $products, int $sign): void
     {
         $current = $this->purchased($registryId);
 
         foreach ($products as $productId => $qty) {
-            $current[$productId] = ($current[$productId] ?? 0) + $qty;
+            $current[$productId] = max(0, ($current[$productId] ?? 0) + $sign * $qty);
         }
 
         update_post_meta($registryId, self::META_PURCHASED, $current);

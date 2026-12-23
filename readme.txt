@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.11
+Stable tag: 1.1.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,9 @@ Registry is fully translatable and ships the `plogins-registry.pot` template. Tr
 
 == Changelog ==
 
+= 1.1.12 =
+* Security (low): a cancelled, refunded, failed or deleted order kept its gifts marked as purchased, so anyone able to place an unpaid order (for example with Cash on Delivery) could make a shared registry show gifts as bought. Such orders now give the quantities back.
+
 = 1.1.11 =
 * The Registry Pro list in this readme matches what Registry Pro ships: several registries per customer already work in this free plugin, and Pro adds co-owners, not shared payments.
 
@@ -181,6 +184,9 @@ Registry is fully translatable and ships the `plogins-registry.pot` template. Tr
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.12 =
+Security release. Default installations were exposed only when a payment method that marks unpaid orders as processing, such as Cash on Delivery, is enabled. Update, nothing else to do.
 
 = 1.1.7 =
 Security release. Default installations are not exposed; only sites that give other users the Editor or Author role. Update, nothing else to do.
