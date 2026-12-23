@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.12
+Stable tag: 1.1.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,10 @@ Registry is fully translatable and ships the `plogins-registry.pot` template. Tr
 
 == Changelog ==
 
+= 1.1.13 =
+* Security (medium): every shared registry, with its event date and wish list, was listed in the public WordPress sitemap and could be indexed by search engines, so anyone could find registries meant to be shared by link only. Registries are now left out of the sitemap and marked noindex.
+* Security (low): a shopper could credit a purchase to a registry that does not list that product, or to an unpublished registry, adding stray entries to its purchase counts. Only gifts on a published registry's list are credited now.
+
 = 1.1.12 =
 * Security (low): a cancelled, refunded, failed or deleted order kept its gifts marked as purchased, so anyone able to place an unpaid order (for example with Cash on Delivery) could make a shared registry show gifts as bought. Such orders now give the quantities back.
 
@@ -184,6 +188,9 @@ Registry is fully translatable and ships the `plogins-registry.pot` template. Tr
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.13 =
+Security release. Default installations were exposed: shared registries appeared in the public sitemap. Update, nothing else to do.
 
 = 1.1.12 =
 Security release. Default installations were exposed only when a payment method that marks unpaid orders as processing, such as Cash on Delivery, is enabled. Update, nothing else to do.

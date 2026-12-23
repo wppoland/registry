@@ -31,6 +31,10 @@ final class PurchaseTracker implements HasHooks
     /** Order meta flag so we only count each order once (idempotency). */
     private const ORDER_COUNTED = '_registry_counted';
 
+    public function __construct(private readonly GiftRegistry $cpt)
+    {
+    }
+
     public function registerHooks(): void
     {
         // Carry registry context from the add-to-cart request into cart item data.
@@ -72,7 +76,8 @@ final class PurchaseTracker implements HasHooks
 
         $registryId = $this->validRegistryId(absint(wp_unslash($_REQUEST[self::ITEM_KEY]))); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        if ($registryId <= 0) {
+        // Only a gift on that registry's list is credited to it.
+        if ($registryId <= 0 || ! isset($this->cpt->items($registryId)[$productId])) {
             return $cartItemData;
         }
 
@@ -119,7 +124,7 @@ final class PurchaseTracker implements HasHooks
 
         $registry = get_post($registryId);
 
-        if (! $registry instanceof \WP_Post || GiftRegistry::POST_TYPE !== $registry->post_type) {
+        if (! $registry instanceof \WP_Post || GiftRegistry::POST_TYPE !== $registry->post_type || 'publish' !== $registry->post_status) {
             return 0;
         }
 

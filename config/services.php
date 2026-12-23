@@ -31,7 +31,9 @@ return static function (Container $c): void {
 
     $c->singleton(GiftRegistry::class, static fn (): GiftRegistry => new GiftRegistry());
 
-    $c->singleton(PurchaseTracker::class, static fn (): PurchaseTracker => new PurchaseTracker());
+    $c->singleton(PurchaseTracker::class, static fn (Container $c): PurchaseTracker => new PurchaseTracker(
+        $c->get(GiftRegistry::class),
+    ));
 
     $c->singleton(RegistryManager::class, static fn (Container $c): RegistryManager => new RegistryManager(
         $c->get(GiftRegistry::class),
